@@ -6,13 +6,22 @@ const connectDB = require('./config/db');
 dotenv.config();
 
 const app = express();
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\\/+$/, ''))
+  .filter(Boolean);
 
 // ✅ Connect to DB
 connectDB();
 
 // ✅ Middleware
 app.use(cors({
-  origin: "*", // later replace with your frontend URL
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin.replace(/\\/+$/, ''))) {
+      return callback(null, true);
+    }
+    return callback(new Error('Origin not allowed by CORS'));
+  },
   credentials: true,
 }));
 app.use(express.json());
