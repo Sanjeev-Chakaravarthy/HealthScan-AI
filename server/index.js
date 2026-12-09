@@ -4,6 +4,10 @@ const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 
 dotenv.config();
+const isProduction = process.env.NODE_ENV === 'production';
+if (isProduction && (!process.env.MONGODB_URI || !process.env.JWT_SECRET)) {
+  throw new Error('MONGODB_URI and JWT_SECRET must be configured in production');
+}
 
 const app = express();
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
