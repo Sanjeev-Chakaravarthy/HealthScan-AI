@@ -4,11 +4,15 @@ const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 
 dotenv.config();
+const isProduction = process.env.NODE_ENV === 'production';
+if (isProduction && (!process.env.MONGODB_URI || !process.env.JWT_SECRET)) {
+  throw new Error('MONGODB_URI and JWT_SECRET must be configured in production');
+}
 
 const app = express();
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
   .split(',')
-  .map((origin) => origin.trim().replace(/\\/+$/, ''))
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 // ✅ Connect to DB
@@ -17,7 +21,7 @@ connectDB();
 // ✅ Middleware
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin.replace(/\\/+$/, ''))) {
+    if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
       return callback(null, true);
     }
     return callback(new Error('Origin not allowed by CORS'));
