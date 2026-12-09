@@ -97,7 +97,7 @@ exports.login = async (req, res) => {
 // @access  Private
 exports.getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id);
+    const user = await User.findById(req.user.id).select('-password');
     res.json({ success: true, user });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching user data' });
